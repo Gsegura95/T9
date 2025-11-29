@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Glizzy Shaboing Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 2rem;
+    }
+    h2 {
+      text-align: center;
+      margin-top: 0;
+      color: #9ca3af;
+      font-weight: 400;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #020617;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .question-number {
+      font-weight: 600;
+      color: #93c5fd;
+    }
+    .question-text {
+      font-weight: 500;
+    }
+    .options {
+      margin-top: 8px;
+    }
+    .option {
+      margin-bottom: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .option label {
+      cursor: pointer;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .option:hover {
+      background: #020617;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(37,99,235,0.5);
+      background: #1d4ed8;
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.7);
+    }
+    .btn-secondary {
+      background: #111827;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      color: #e5e7eb;
+    }
+    .btn-secondary:hover {
+      background: #020617;
+    }
+    .score-panel {
+      margin-top: 24px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+    .score-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .score-main {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .score-detail {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-good {
+      background: rgba(34,197,94,0.1);
+      color: #bbf7d0;
+      border: 1px solid rgba(34,197,94,0.4);
+    }
+    .badge-ok {
+      background: rgba(250,204,21,0.08);
+      color: #facc15;
+      border: 1px solid rgba(234,179,8,0.4);
+    }
+    .badge-bad {
+      background: rgba(248,113,113,0.12);
+      color: #fecaca;
+      border: 1px solid rgba(239,68,68,0.5);
+    }
+    .feedback-list {
+      margin-top: 14px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .feedback-item {
+      padding: 10px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+    .feedback-item.correct {
+      border-color: rgba(34,197,94,0.5);
+    }
+    .feedback-item.incorrect {
+      border-color: rgba(239,68,68,0.7);
+      background: radial-gradient(circle at top left, rgba(239,68,68,0.1), #020617);
+    }
+    .feedback-q {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .feedback-your, .feedback-correct, .feedback-expl {
+      font-size: 0.86rem;
+      margin: 1px 0;
+    }
+    .feedback-label {
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+    .legend {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 6px;
+    }
+    .legend span {
+      margin-right: 8px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      margin-right: 3px;
+    }
+    .dot-correct { background: #22c55e; }
+    .dot-incorrect { background: #ef4444; }
+    @media (max-width: 640px) {
+      .card { padding: 14px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Glizzy Shaboing Test</h1>
+    <h2>Procedural Justice • Diversity • Culture • Communication • Listening • Nonverbal Skills</h2>
+
+    <div id="quiz"></div>
+
+    <div class="btn-row">
+      <button id="submitBtn">Submit Test</button>
+      <button class="btn-secondary" id="resetBtn">Reset Answers</button>
+    </div>
+
+    <div id="results" class="score-panel" style="display:none;"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Which dimension of diversity includes likes, dislikes, values, and beliefs shaped early in life?",
+        options: [
+          "Personality",
+          "Internal",
+          "External",
+          "Organizational"
+        ],
+        correctIndex: 0,
+        explanation: "Personality is shaped early in life and includes likes, dislikes, values, and beliefs."
+      },
+      {
+        question: "Internal dimensions of diversity are BEST described as:",
+        options: [
+          "Things we choose like careers and hobbies",
+          "Aspects of diversity over which we have no control, such as race and gender",
+          "Workplace roles and job titles",
+          "Temporary social groups"
+        ],
+        correctIndex: 1,
+        explanation: "Internal dimensions are inborn (like race and gender) and largely outside our control."
+      },
+      {
+        question: "External dimensions of diversity include factors such as:",
+        options: [
+          "Genetic traits only",
+          "Organizational policies",
+          "Friendships and careers we develop over time",
+          "Personality traits only"
+        ],
+        correctIndex: 2,
+        explanation: "External dimensions relate to things like friendships and careers, which we have some control over."
+      },
+      {
+        question: "Organizational dimensions of diversity primarily relate to:",
+        options: [
+          "Family traditions and holidays",
+          "Workplace culture and how the organization is structured",
+          "Childhood personality development",
+          "Religious rituals"
+        ],
+        correctIndex: 1,
+        explanation: "Organizational dimensions are tied to culture found in the work setting and can shape individuals and the organization."
+      },
+      {
+        question: "Procedural Justice is BEST defined as:",
+        options: [
+          "Using force only when absolutely necessary",
+          "A strategy where police treat citizens fairly and with proper respect as human beings",
+          "A new complicated program for law enforcement",
+          "Reducing traffic stops to build public trust"
+        ],
+        correctIndex: 1,
+        explanation: "Procedural Justice focuses on fair processes and respectful treatment during police-citizen encounters."
+      },
+      {
+        question: "Which of the following is NOT part of Procedural Justice?",
+        options: [
+          "A completely new, complex program",
+          "Technique good cops have always used",
+          "Strategy to improve interaction outcomes",
+          "Method that increases compliance"
+        ],
+        correctIndex: 0,
+        explanation: "The notes clearly state Procedural Justice is not a new complicated program."
+      },
+      {
+        question: "Which list correctly shows the Four Core Principles of Procedural Justice?",
+        options: [
+          "Voice, Neutrality, Respect, Trustworthiness",
+          "Vision, Neutrality, Responsibility, Trust",
+          "Value, Needs, Respect, Timing",
+          "Voice, Need, Rules, Trust"
+        ],
+        correctIndex: 0,
+        explanation: "The core principles are Voice, Neutrality, Respect, and Trustworthiness (VNRT)."
+      },
+      {
+        question: "According to research, citizens are MORE likely to obey when:",
+        options: [
+          "Officers arrive quickly but say little",
+          "They perceive decisions as unbiased and the treatment as respectful",
+          "Officers use force early in the encounter",
+          "Officers only focus on the legal outcome"
+        ],
+        correctIndex: 1,
+        explanation: "Dr. Tyler found that fair decisions plus respectful treatment increase obedience and compliance."
+      },
+      {
+        question: "The Golden Rule in this context is summarized as:",
+        options: [
+          "Follow orders at all costs",
+          "Treat others the way you want to be treated",
+          "Always prioritize outcomes over process",
+          "Never admit mistakes to the public"
+        ],
+        correctIndex: 1,
+        explanation: "The Golden Rule is to treat others the way you want to be treated."
+      },
+      {
+        question: "Lawfulness in policing means:",
+        options: [
+          "Doing whatever feels morally right in the moment",
+          "Abiding by rules and conforming to Constitutional laws like the 4th, 5th, and 6th Amendments",
+          "Following department traditions, not written laws",
+          "Always avoiding the use of force"
+        ],
+        correctIndex: 1,
+        explanation: "Lawfulness involves following the constitutional rules that authorize behavior (4th, 5th, 6th Amendments)."
+      },
+      {
+        question: "In the Community Bank Account metaphor, which of the following is a DEPOSIT?",
+        options: [
+          "Ignoring people",
+          "Discourtesy",
+          "Betraying trust",
+          "Courtesy"
+        ],
+        correctIndex: 3,
+        explanation: "Courtesy, honesty, and respect are deposits that build trust; disrespect and betrayal are withdrawals."
+      },
+      {
+        question: "Legal cynicism means that people:",
+        options: [
+          "Are simply uninterested in the law",
+          "View the law and its agents as illegitimate and unable to ensure public safety",
+          "Fully trust the justice system",
+          "Prefer civil remedies over criminal law"
+        ],
+        correctIndex: 1,
+        explanation: "Legal cynicism is a perception that the law and its agents are illegitimate, unresponsive, and ill-equipped."
+      },
+      {
+        question: "Apathy is BEST described as:",
+        options: [
+          "Active resistance to officers",
+          "Strong emotional reactions to injustice",
+          "Lack of interest, listlessness, or indifference",
+          "Strict adherence to rules"
+        ],
+        correctIndex: 2,
+        explanation: "Apathy is a state of low interest or concern — indifferent and listless."
+      },
+      {
+        question: "The Procedural Justice formula A = O + P means:",
+        options: [
+          "Assessment equals only the outcome, not the process",
+          "Assessment is unrelated to process",
+          "Assessment equals Outcome plus Process",
+          "Assessment equals only the officer's perception"
+        ],
+        correctIndex: 2,
+        explanation: "A citizen’s assessment (A) depends on both Outcome (O) and Process (P), with people caring a lot about the process."
+      },
+      {
+        question: "Which of the following is a key strategy of Procedural Justice?",
+        options: [
+          "Avoid explaining actions to reduce arguments",
+          "Humanize the experience and create opportunities for people to be heard",
+          "Speak in complex legal jargon to show authority",
+          "Limit citizen voice to keep control"
+        ],
+        correctIndex: 1,
+        explanation: "Humanizing, explaining what and why, and letting people be heard are central strategies."
+      },
+      {
+        question: "Active listening in this context involves:",
+        options: [
+          "Focusing only on officer safety tactics",
+          "Using verbal de-escalation and paying attention to values, feelings, and experiences",
+          "Talking more than the subject to maintain control",
+          "Ignoring nonverbal communication"
+        ],
+        correctIndex: 1,
+        explanation: "Active listening emphasizes de-escalation, subject perception, VFE (values, feelings, experiences), and nonverbal cues."
+      },
+      {
+        question: "Cultural competence begins with:",
+        options: [
+          "Avoiding any contact with different cultures",
+          "An honest desire not to let our biases keep us from treating everyone with respect",
+          "Assuming we already understand all cultures",
+          "Focusing only on our own values"
+        ],
+        correctIndex: 1,
+        explanation: "Cultural competence requires honest self-reflection about biases and a genuine desire to treat everyone with respect."
+      },
+      {
+        question: "Which of the following is NOT one of the four components of cultural competence?",
+        options: [
+          "Awareness of one’s own cultural worldview",
+          "Attitude towards cultural differences",
+          "Knowledge of different cultural practices",
+          "Ability to enforce laws without explanation"
+        ],
+        correctIndex: 3,
+        explanation: "The four components are Awareness, Attitude, Knowledge, and Cross-cultural skills."
+      },
+      {
+        question: "Ethnocentrism is the belief that:",
+        options: [
+          "All cultures are equally valid",
+          "One's own culture is superior and the natural, best way to do things",
+          "We should never judge cultural practices",
+          "Culture does not influence behavior"
+        ],
+        correctIndex: 1,
+        explanation: "Ethnocentrism assumes your own cultural group is superior and the standard."
+      },
+      {
+        question: "Bias is BEST defined as:",
+        options: [
+          "A neutral evaluation of two sides",
+          "A preference that inhibits impartiality and leans toward or against something",
+          "Complete lack of opinion",
+          "Any law enforcement decision"
+        ],
+        correctIndex: 1,
+        explanation: "Bias is a preference that 'bends' your view, preventing true neutrality."
+      },
+      {
+        question: "Prejudice is:",
+        options: [
+          "A review of facts before judgement",
+          "Pre-judging based on strong beliefs formed without reviewing facts",
+          "A neutral belief about all groups",
+          "A respectful disagreement with someone"
+        ],
+        correctIndex: 1,
+        explanation: "Prejudice is judgement formed before examining facts – prejudging."
+      },
+      {
+        question: "A stereotype is:",
+        options: [
+          "Assuming each person is unique",
+          "An assumption that everyone in a particular group is the same",
+          "A positive compliment about someone’s culture",
+          "Always harmless and accurate"
+        ],
+        correctIndex: 1,
+        explanation: "Stereotyping assumes all group members share the same traits; it's okay to acknowledge, not okay to apply to individuals."
+      },
+      {
+        question: "Which statement about cross-cultural communication for police is TRUE?",
+        options: [
+          "It only matters in majority communities",
+          "Treating everyone equally and fairly can reduce complaints and increase officer safety",
+          "Nonverbal communication is not important",
+          "It always increases the length of calls without benefits"
+        ],
+        correctIndex: 1,
+        explanation: "Effective cross-cultural communication makes community members feel heard, reduces complaints, and improves officer safety."
+      },
+      {
+        question: "In the \"Anatomy of Communication\", what must happen to assure reception and clarity?",
+        options: [
+          "The receiver stays silent",
+          "The sender repeats the message louder",
+          "The receiver gives feedback",
+          "The sender ends the conversation quickly"
+        ],
+        correctIndex: 2,
+        explanation: "Feedback from the receiver confirms that the message was received and understood."
+      },
+      {
+        question: "The PHYSICAL dimension of communication refers to:",
+        options: [
+          "The emotional state of the people involved",
+          "The time of day when communication occurs",
+          "The setting or environment where people communicate",
+          "The social status of the officer"
+        ],
+        correctIndex: 2,
+        explanation: "Physical dimension = place or environment where communication happens."
+      },
+      {
+        question: "The PSYCHOLOGICAL dimension refers to:",
+        options: [
+          "The laws being enforced",
+          "A person’s emotional state and how they perceive the necessity of the interaction",
+          "The location of the encounter",
+          "The time the incident occurred"
+        ],
+        correctIndex: 1,
+        explanation: "Psychological dimension focuses on emotions and how the person feels about why the officer is there."
+      },
+      {
+        question: "In communication, 'noise' is:",
+        options: [
+          "Only loud sounds",
+          "Anything that distorts or interferes with the message, including internal biases and prejudices",
+          "Just background music",
+          "Only radio static"
+        ],
+        correctIndex: 1,
+        explanation: "Noise is anything that interferes with clear communication, including internal psychological noise."
+      },
+      {
+        question: "When approaching trauma survivors, officers should:",
+        options: [
+          "Speak harshly to snap them out of it",
+          "Avoid answering their questions",
+          "Approach with genuine concern, normalize distress, and help them understand symptoms and assistance",
+          "Ignore emotional reactions and focus only on facts"
+        ],
+        correctIndex: 2,
+        explanation: "TRUST: Talk, Reassure, Understand, Symptoms, Track positive experiences — gentle, supportive approach increases communication."
+      },
+      {
+        question: "Which tactic helps overcome barriers to communication?",
+        options: [
+          "Assume others always understand you",
+          "Prepare yourself, clarify statements, and use appropriate vocabulary",
+          "Avoid feedback and keep messages short",
+          "Use only technical terms"
+        ],
+        correctIndex: 1,
+        explanation: "Preparing, using proper content, clarifying statements, and good vocabulary (PCCV) improve understanding."
+      },
+      {
+        question: "Empathy, compared to sympathy, is:",
+        options: [
+          "Feeling sorry for someone without sharing their feelings",
+          "The ability to understand AND share the feelings of another person",
+          "Less important in policing",
+          "Only used in therapy, not law enforcement"
+        ],
+        correctIndex: 1,
+        explanation: "Sympathy = feeling for; empathy = feeling with — a deeper connection."
+      },
+      {
+        question: "Chronemics is the study of:",
+        options: [
+          "Physical distance in communication",
+          "Movements and gestures",
+          "Time and how it influences communication and nonverbal messages",
+          "Tone of voice"
+        ],
+        correctIndex: 2,
+        explanation: "Chronemics focuses on how time affects the message, the messenger, and the receiver."
+      },
+      {
+        question: "Kinesics includes which of the following categories?",
+        options: [
+          "Emblems, Illustrators, Affect displays, Regulators, Adaptors",
+          "Tone, Pitch, Rhythm, Melody",
+          "Physical, Social, Psychological, Temporal",
+          "Bias, Prejudice, Stereotype, Ethnocentrism"
+        ],
+        correctIndex: 0,
+        explanation: "Kinesics (movement) is broken into Emblems, Illustrators, Affect displays, Regulators, and Adaptors (E-I-A-R-A)."
+      },
+      {
+        question: "Regulators in nonverbal behavior are used to:",
+        options: [
+          "Relieve tension, like tapping or fidgeting",
+          "Show emotional displays only",
+          "Control the flow and pace of communication, like when we move away or look at the floor",
+          "Signal formal authority"
+        ],
+        correctIndex: 2,
+        explanation: "Regulators act like traffic lights for conversations, managing flow and pace."
+      },
+      {
+        question: "Adaptors are nonverbal behaviors that:",
+        options: [
+          "Signal specific words (like emblems)",
+          "Relieve tension, such as tapping a desk or shaking legs",
+          "Always indicate lying",
+          "Control the speaking order in groups"
+        ],
+        correctIndex: 1,
+        explanation: "Adaptors are nervous or tension-relieving movements like tapping, fidgeting, or twisting hair."
+      },
+      {
+        question: "In the Listening Model, 'Sensing' means:",
+        options: [
+          "Deciding your response",
+          "Hearing the words of the speaker",
+          "Judging the speaker’s motives",
+          "Taking notes silently"
+        ],
+        correctIndex: 1,
+        explanation: "Sensing is the stage where sound enters — hearing the words."
+      },
+      {
+        question: "In the Listening Model, 'Interpreting' involves:",
+        options: [
+          "Assigning meaning to the speaker’s words and possibly asking questions to clarify",
+          "Immediately responding with advice",
+          "Ignoring nonverbal cues",
+          "Only judging facts, not feelings"
+        ],
+        correctIndex: 0,
+        explanation: "Interpreting is assigning meaning to what was heard and using questioning/paraphrasing to avoid misinterpretation."
+      },
+      {
+        question: "Voice quality includes which elements?",
+        options: [
+          "Only volume",
+          "Tone, pitch, loudness, rhythm, and melody",
+          "Eye contact and gestures",
+          "Physical distance between people"
+        ],
+        correctIndex: 1,
+        explanation: "Voice quality is T-P-L-R-M: tone, pitch, loudness, rhythm, and melody."
+      },
+      {
+        question: "Encoding in communication means:",
+        options: [
+          "Receiving and understanding a message",
+          "Packaging ideas into words to send them out so others can understand",
+          "Blocking out external noise",
+          "Only using radio codes"
+        ],
+        correctIndex: 1,
+        explanation: "Encoding is putting it OUT: converting thoughts into spoken words or messages others can understand."
+      },
+      {
+        question: "Decoding in communication is:",
+        options: [
+          "Transmitting a message to others",
+          "Converting incoming information back into mental concepts despite noise",
+          "Ignoring what the other person said",
+          "Only reading written reports"
+        ],
+        correctIndex: 1,
+        explanation: "Decoding is taking it IN: translating the received message back into meaning in your mind."
+      }
+    ];
+
+    function renderQuiz() {
+      const quizDiv = document.getElementById("quiz");
+      quizDiv.innerHTML = "";
+      questions.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.index = idx;
+
+        const header = document.createElement("div");
+        header.className = "question-header";
+
+        const numSpan = document.createElement("span");
+        numSpan.className = "question-number";
+        numSpan.textContent = `Question ${idx + 1}`;
+
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "tag";
+        // Quick topic hint tags based on rough sections
+        if (idx <= 13) tagSpan.textContent = "Procedural Justice & Diversity";
+        else if (idx <= 23) tagSpan.textContent = "Culture & Bias";
+        else if (idx <= 31) tagSpan.textContent = "Communication Basics";
+        else tagSpan.textContent = "Listening & Verbal Skills";
+
+        header.appendChild(numSpan);
+        header.appendChild(tagSpan);
+
+        const qText = document.createElement("div");
+        qText.className = "question-text";
+        qText.textContent = q.question;
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        q.options.forEach((opt, optIdx) => {
+          const optDiv = document.createElement("div");
+          optDiv.className = "option";
+          const id = `q${idx}_opt${optIdx}`;
+
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `q${idx}`;
+          input.value = optIdx;
+          input.id = id;
+
+          const span = document.createElement("span");
+          span.textContent = opt;
+
+          label.appendChild(input);
+          label.appendChild(span);
+          optDiv.appendChild(label);
+          optionsDiv.appendChild(optDiv);
+        });
+
+        card.appendChild(header);
+        card.appendChild(qText);
+        card.appendChild(optionsDiv);
+        quizDiv.appendChild(card);
+      });
+    }
+
+    function gradeQuiz() {
+      let correct = 0;
+      const total = questions.length;
+      const answers = [];
+      const incorrectDetails = [];
+
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        let selectedIndex = null;
+        if (selected) {
+          selectedIndex = parseInt(selected.value, 10);
+        }
+        const isCorrect = selectedIndex === q.correctIndex;
+        if (isCorrect) correct++;
+
+        answers.push({
+          questionIndex: idx,
+          selectedIndex,
+          isCorrect
+        });
+
+        if (!isCorrect) {
+          incorrectDetails.push({
+            question: q.question,
+            yourAnswer: selectedIndex !== null ? q.options[selectedIndex] : "(no answer selected)",
+            correctAnswer: q.options[q.correctIndex],
+            explanation: q.explanation
+          });
+        }
+      });
+
+      showResults(correct, total, incorrectDetails, answers);
+    }
+
+    function scoreBadge(correct, total) {
+      const pct = (correct / total) * 100;
+      let cls = "badge-ok";
+      let label = "Keep Working";
+
+      if (pct >= 90) {
+        cls = "badge-good";
+        label = "🔥 Exam Ready";
+      } else if (pct >= 75) {
+        cls = "badge-ok";
+        label = "👍 Solid – Review Misses";
+      } else {
+        cls = "badge-bad";
+        label = "📚 Study More";
+      }
+      return { cls, label, pct: Math.round(pct) };
+    }
+
+    function showResults(correct, total, incorrectDetails, answers) {
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.style.display = "block";
+      const { cls, label, pct } = scoreBadge(correct, total);
+
+      let html = `
+        <div class="score-header">
+          <div>
+            <div class="score-main">Score: ${correct} / ${total} (${pct}%)</div>
+            <div class="score-detail">
+              Questions correct: ${correct} • Questions missed: ${total - correct}
+            </div>
+          </div>
+          <div class="badge ${cls}">${label}</div>
+        </div>
+        <div class="legend">
+          <span><span class="dot dot-correct"></span>Correct</span>
+          <span><span class="dot dot-incorrect"></span>Incorrect</span>
+        </div>
+      `;
+
+      html += `<div class="feedback-list">`;
+
+      answers.forEach((ans, idx) => {
+        const q = questions[idx];
+        const isCorrect = ans.isCorrect;
+        const your = ans.selectedIndex !== null ? q.options[ans.selectedIndex] : "(no answer selected)";
+        const correctAns = q.options[q.correctIndex];
+        html += `
+          <div class="feedback-item ${isCorrect ? "correct" : "incorrect"}">
+            <div class="feedback-q">
+              Q${idx + 1}. ${q.question}
+            </div>
+            <div class="feedback-your">
+              <span class="feedback-label">${isCorrect ? "Your answer (✅):" : "Your answer (❌):"}</span>
+              ${your}
+            </div>
+            <div class="feedback-correct">
+              <span class="feedback-label">Correct answer:</span>
+              ${correctAns}
+            </div>
+            <div class="feedback-expl">
+              <span class="feedback-label">Explanation:</span>
+              ${q.explanation}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      resultsDiv.innerHTML = html;
+
+      // Scroll to results
+      resultsDiv.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetQuiz() {
+      const inputs = document.querySelectorAll('input[type="radio"]');
+      inputs.forEach(input => {
+        input.checked = false;
+      });
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.style.display = "none";
+      resultsDiv.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", gradeQuiz);
+    document.getElementById("resetBtn").addEventListener("click", resetQuiz);
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+
+
